@@ -1,0 +1,37 @@
+{
+  "_comment": "AI History Hub configuration (read-only history sources). Each source resolves in order: env -> path_windows/path_macos/path_linux -> path.",
+  "history_sources": {
+    "claude_code": {
+      "enabled": true,
+      "path": "%USERPROFILE%\\.claude\\projects",
+      "path_macos": "~/.claude/projects",
+      "path_linux": "~/.claude/projects"
+    },
+    "codex": {
+      "enabled": true,
+      "path": "%USERPROFILE%\\.codex\\sessions",
+      "path_macos": "~/.codex/sessions",
+      "path_linux": "~/.codex/sessions"
+    },
+    "antigravity": {
+      "enabled": true,
+      "path": "%USERPROFILE%\\.gemini\\antigravity-cli",
+      "path_macos": "~/.gemini/antigravity-cli",
+      "path_linux": "~/.gemini/antigravity-cli"
+    },
+    "zoocode": {
+      "enabled": true,
+      "path": "%APPDATA%\\Code\\User\\globalStorage\\zoocodeorganization.zoo-code\\tasks",
+      "path_macos": "~/Library/Application Support/Code/User/globalStorage/zoocodeorganization.zoo-code/tasks",
+      "path_linux": "~/.config/Code/User/globalStorage/zoocodeorganization.zoo-code/tasks"
+    },
+    "strata": {
+      "enabled": true,
+      "env": "SYNC_HOME",
+      "env_suffix": "sessions",
+      "path": "%LOCALAPPDATA%\\SyncStrata\\dsh-home\\sessions",
+      "path_macos": "~/Library/Application Support/SyncStrata/dsh-home/sessions",
+      "path_linux": "~/.local/share/SyncStrata/dsh-home/sessions"
+    }
+  }
+}

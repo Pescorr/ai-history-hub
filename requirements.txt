@@ -1,0 +1,11 @@
+# HUB // R4 ARCHIVE dependencies (Python 3.11+ required)
+#
+# - GUI viewer (gui/server.py) and core history sync (history/history_store.py)
+#   work with Python standard library ONLY (no external packages needed).
+# - Optional packages below enable additional features:
+
+# Needed only for importing SyncStrata (.zstd) sessions (skipped automatically if absent)
+zstandard>=0.22.0
+
+# Needed only for running the history-archive MCP server (history/server.py)
+mcp>=1.0.0

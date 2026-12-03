@@ -1,0 +1,2381 @@
+<!doctype html>
+<html lang="ja" data-theme="dark-amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUB // R4 ARCHIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=M+PLUS+1+Code:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* HUB // R4 ARCHIVE — 1998 Ridge Racer Type 4 flat graphic viewer + AC3 Data Swallow startup cut-in.
+   Instant full conversation display, dynamic per-AI team CI, 4 switchable R4 themes, read-only. */
+
+:root {
+  color-scheme: dark;
+  --bezel: #0d0e11;
+  --cream: #efece0;
+  --cream-ink: #17191d;
+  --ok: #63e096;
+  --warn: #ff6b63;
+  --team: #127a6e;
+  --team-d: #072924;
+  --f-ui: "Inter", "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Yu Gothic UI", "Meiryo", sans-serif;
+  --f-mono: "M PLUS 1 Code", "SF Mono", "Noto Sans Mono", ui-monospace, Consolas, monospace;
+
+  /* Default theme: DARK AMBER (黒に近い落ち着いた黄色 — 長時間でも目が疲れにくい) */
+  --frame: #2b2411;
+  --frame-ink: #f0dfa8;
+  --frame-rule: #b88918;
+  --frame-btn-bg: rgba(239, 168, 8, .12);
+  --frame-btn-hover: rgba(239, 168, 8, .24);
+  --accent: #dfa316;
+  --accent-hi: #f7c23e;
+  --accent-ink: #161100;
+  --box: #2e3137;
+  --box-d: #23262b;
+  --box-dd: #181a1f;
+  --box-line: #1b1d22;
+  --box-border: #0a0b0d;
+  --box-text: #eef0f4;
+  --box-soft: #b8c0cc;
+  --box-mute: #8d96a4;
+  --row-border: #22252a;
+  --row-hover: #383c44;
+  --tab-bg: #2e3137;
+  --tab-ink: #f5eedb;
+}
+
+/* Theme 2: R4 AMBER (1998 R4 グランプリ画面の王道フルアンバー) */
+:root[data-theme="r4-amber"] {
+  --frame: #efa808;
+  --frame-ink: #161100;
+  --frame-rule: #161100;
+  --frame-btn-bg: rgba(255, 255, 255, .28);
+  --frame-btn-hover: rgba(255, 255, 255, .48);
+  --accent: #efa808;
+  --accent-hi: #ffd059;
+  --accent-ink: #161100;
+  --box: #35383e;
+  --box-d: #292c31;
+  --box-dd: #1f2126;
+  --box-line: #1d1f23;
+  --box-border: #000;
+  --row-border: #26292e;
+  --row-hover: #40444c;
+  --tab-bg: #35383e;
+  --tab-ink: #fff;
+}
+
+/* Theme 3: CHARCOAL (R4 オプション画面 “ON YOUR WAY” 寄りのマットグレー) */
+:root[data-theme="charcoal"] {
+  --frame: #1c1e22;
+  --frame-ink: #eceef1;
+  --frame-rule: #4a505c;
+  --frame-btn-bg: #25282e;
+  --frame-btn-hover: #32363f;
+  --accent: #e8a408;
+  --accent-hi: #f8c448;
+  --accent-ink: #161100;
+  --box: #26292f;
+  --box-d: #1f2227;
+  --box-dd: #16181c;
+  --box-line: #14161a;
+  --box-border: #0d0e11;
+  --row-border: #1e2025;
+  --row-hover: #31353d;
+  --tab-bg: #26292f;
+  --tab-ink: #eceef1;
+}
+
+/* Theme 4: CREAM (R4 メインメニュー／スイス・グラフィック調クリーム) */
+:root[data-theme="cream"] {
+  --frame: #e4e0d4;
+  --frame-ink: #16171a;
+  --frame-rule: #16171a;
+  --frame-btn-bg: #f3f0e7;
+  --frame-btn-hover: #fff;
+  --accent: #f0ad00;
+  --accent-hi: #ffc938;
+  --accent-ink: #161100;
+  --box: #2f3238;
+  --box-d: #25282d;
+  --box-dd: #1b1d22;
+  --box-line: #17191d;
+  --box-border: #16171a;
+  --row-border: #23262b;
+  --row-hover: #3a3e46;
+  --tab-bg: #16171a;
+  --tab-ink: #f0ad00;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bezel);
+  color: var(--frame-ink);
+  font-family: var(--f-ui);
+  font-size: 13px;
+  overflow: hidden;
+  padding: 10px;
+  display: grid;
+}
+html.embedded body { padding: 4px; }
+html.embedded .head .mode { display: none; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 1px; }
+[hidden] { display: none !important; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--box-dd); }
+::-webkit-scrollbar-thumb { background: #545a66; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ---------- R4 FLAT SHELL ---------- */
+.shell {
+  background: var(--frame);
+  color: var(--frame-ink);
+  border: 2px solid var(--box-border);
+  display: flex;
+  flex-direction: column;
+  padding: 9px 14px 7px;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  transition: background-color .16s, color .16s;
+}
+
+/* ---------- TOP BAR (*Mode + R4 Team Select Bar + Theme / Sound) ---------- */
+.head {
+  border-bottom: 2px solid var(--frame-rule);
+  padding-bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 10px 12px;
+  flex-wrap: wrap;
+}
+.mode {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  user-select: none;
+}
+.teams {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.tchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--frame-rule);
+  background: var(--frame-btn-bg);
+  padding: 3px 8px 3px 6px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--frame-ink);
+  cursor: pointer;
+  transition: background-color .12s, color .12s;
+}
+.tchip:hover { background: var(--frame-btn-hover); }
+.tchip i {
+  width: 8px;
+  height: 10px;
+  background: var(--c);
+  border: 1px solid rgba(0, 0, 0, .45);
+  display: inline-block;
+  flex: none;
+}
+.tchip small { opacity: .75; font-size: 10px; font-variant-numeric: tabular-nums; }
+.tchip[aria-pressed="true"] {
+  background: var(--c);
+  color: #fff;
+  border-color: #000;
+}
+.tchip[aria-pressed="true"] i { background: var(--accent); border-color: #000; }
+.tchip[aria-pressed="true"] small { opacity: .92; }
+
+.sp { flex: 1; }
+
+.top-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.theme-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--frame-rule);
+  background: #16140e;
+  color: var(--cream);
+  padding: 2px 8px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.theme-wrap label { color: var(--accent); user-select: none; }
+.theme-wrap select {
+  background: #16140e;
+  color: var(--cream);
+  border: 0;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding-right: 4px;
+}
+.theme-wrap select:focus { outline: none; }
+.snd-btn {
+  border: 1.5px solid var(--frame-rule);
+  padding: 3px 9px;
+  background: #16140e;
+  color: var(--cream);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.snd-btn b { color: var(--accent); }
+.snd-btn[aria-pressed="false"] b { color: #8c939e; }
+
+/* ---------- 履歴取込 (SYNC) ---------- */
+.sync-btn {
+  border: 1.5px solid var(--box-border);
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 3px 10px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.sync-btn:hover { background: var(--accent-hi); }
+.sync-btn[disabled] { background: #2a2c30; color: #8c939e; border-color: var(--frame-rule); cursor: not-allowed; }
+.sync-bar {
+  flex: none;
+  border: 2px solid var(--box-border);
+  border-left: 6px solid var(--accent);
+  background: var(--box);
+  color: var(--box-text);
+  padding: 7px 12px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.sync-bar.fail { border-left-color: var(--warn); }
+.sync-bar.ok { border-left-color: var(--ok); }
+.sync-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sync-title {
+  color: var(--accent-hi);
+  font-weight: 800;
+  letter-spacing: .08em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sync-bar.fail .sync-title { color: var(--warn); }
+.sync-bar.ok .sync-title { color: var(--ok); }
+.sync-pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  animation: blink .6s steps(1) infinite;
+}
+.sync-close {
+  border: 1px solid #5c6270;
+  background: var(--box-dd);
+  color: var(--box-text);
+  padding: 1px 8px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sync-close:hover { border-color: var(--accent); color: var(--accent); }
+.sync-lines {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--row-border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2px 16px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.sync-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--box-soft);
+}
+.sync-bar.fail .sync-line { color: var(--warn); }
+
+/* ---------- MAIN 2-COLUMN LAYOUT ---------- */
+.main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(310px, 380px) minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin-top: 15px;
+}
+.mtab {
+  position: absolute;
+  left: 0; top: -17px;
+  background: var(--tab-bg);
+  color: var(--tab-ink);
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 10px;
+  border: 1.5px solid var(--box-border);
+  border-bottom: 0;
+  letter-spacing: .06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+.mtab b { color: var(--accent); font-family: var(--f-mono); }
+
+.box {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--box);
+  color: var(--box-text);
+  border: 1.5px solid var(--box-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- LEFT: SEARCH + RECORDS LIST ---------- */
+.sbar {
+  display: flex;
+  gap: 5px;
+  padding: 8px;
+  border-bottom: 1.5px solid var(--box-line);
+  background: var(--box-d);
+}
+.sbar-in {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.sbar input {
+  width: 100%;
+  background: var(--box-dd);
+  border: 1px solid #555b66;
+  padding: 5px 26px 5px 8px;
+  color: var(--box-text);
+  font-size: 12px;
+}
+.sbar input:focus { outline: none; border-color: var(--accent); }
+.sbar .khint {
+  position: absolute;
+  right: 6px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  border: 1px solid #555b66;
+  padding: 0 4px;
+  color: var(--accent);
+  pointer-events: none;
+}
+.sbar button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 11px;
+  padding: 5px 11px;
+  border: 1px solid #000;
+  letter-spacing: .06em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sbar button:hover { background: var(--accent-hi); }
+
+.list { flex: 1; overflow-y: auto; min-height: 0; }
+.row {
+  display: grid;
+  grid-template-columns: 6px 28px 1fr;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--box-text);
+  border: 0;
+  border-bottom: 1px solid var(--row-border);
+  padding: 0;
+  cursor: pointer;
+}
+.row:hover { background: var(--row-hover); }
+.row.kb { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.row.cur,
+.row.cur:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.row.cur .n,
+.row.cur .bd,
+.row.cur .tt,
+.row.cur .mt,
+.row.cur .ws { color: var(--accent-ink); }
+.row > i { background: var(--c); }
+.row .n {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 9px 0 0 7px;
+  opacity: .72;
+  font-variant-numeric: tabular-nums;
+}
+.row.cur .n { opacity: 1; }
+.row .bd { padding: 8px 10px 8px 4px; min-width: 0; display: grid; gap: 2px; }
+.row .tt {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.row .mt {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  opacity: .78;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.row .ws {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  opacity: .64;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row .sn {
+  font-size: 11.5px;
+  margin-top: 3px;
+  padding: 4px 7px;
+  background: rgba(0, 0, 0, .35);
+  border-left: 2px solid var(--accent);
+  color: #e4e8ef;
+  overflow-wrap: anywhere;
+}
+.row.cur .sn { background: rgba(0, 0, 0, .14); border-left-color: #161100; color: #161100; }
+.list .note { padding: 12px 14px; font-size: 12px; color: var(--box-soft); border-bottom: 1px solid var(--row-border); line-height: 1.6; }
+.list .more {
+  display: block;
+  margin: 10px auto 16px;
+  background: var(--box-d);
+  border: 1px solid #636873;
+  color: var(--box-text);
+  padding: 5px 20px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.list .more:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- RIGHT: DYNAMIC TEAM CI BANNER + INSTANT MESSAGE PANE ---------- */
+.right {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.banner {
+  border: 2px solid var(--box-border);
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 112px;
+  min-width: 0;
+  overflow: hidden;
+}
+.team-ci {
+  background: var(--team);
+  color: #fff;
+  border-right: 2px solid var(--box-border);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background-color .18s;
+}
+.portrait {
+  width: 80px;
+  height: 80px;
+  background: var(--cream);
+  border: 2px solid #141000;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, .38);
+  display: grid;
+  place-items: center;
+  color: var(--team);
+  flex: none;
+  position: relative;
+}
+.portrait svg { width: 54px; height: 54px; }
+.portrait svg .d { fill: none; stroke: var(--team); stroke-width: 6; }
+.portrait svg .f { fill: var(--team); }
+.portrait small {
+  position: absolute;
+  bottom: 2px; left: 0; right: 0;
+  text-align: center;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: var(--team);
+}
+.ci-meta { display: grid; gap: 2px; min-width: 0; }
+.ci-meta .k { font-family: var(--f-mono); font-size: 9.5px; opacity: .82; letter-spacing: .1em; }
+.ci-meta b { font-size: 14.5px; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-meta .cnt {
+  display: inline-block;
+  margin-top: 4px;
+  background: #141000;
+  color: var(--accent-hi);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  width: fit-content;
+  font-variant-numeric: tabular-nums;
+}
+
+.scene {
+  position: relative;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 22% 42%, rgba(255, 212, 130, .24), transparent 40%),
+    radial-gradient(circle at 80% 60%, rgba(255, 186, 80, .18), transparent 44%),
+    linear-gradient(125deg, #5b4528 0%, #372815 55%, #20160b 100%);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  color: #f6efe0;
+  min-width: 0;
+}
+.scene-top { display: flex; align-items: flex-start; gap: 10px; }
+.back { display: none; background: var(--accent); color: var(--accent-ink); border: 1.5px solid #000; padding: 2px 8px; font-family: var(--f-mono); font-size: 11px; font-weight: 800; cursor: pointer; flex: none; }
+.scene h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.scene .smeta {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  color: #e6d5b2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 3px;
+}
+.jumps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.jbtn {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1.5px solid #000;
+  padding: 2px 9px;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.jbtn:hover { background: var(--accent-hi); }
+.jbtn.alt { background: var(--cream); color: #161100; }
+.jbtn.alt:hover { background: #fff; }
+.jbtn:disabled { opacity: .38; cursor: default; }
+
+/* Instant Filter Toolbar */
+.mbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  background: var(--box-d);
+  border-bottom: 1.5px solid var(--box-line);
+  font-family: var(--f-mono);
+  font-size: 11px;
+}
+.fbtn {
+  border: 1px solid #606673;
+  padding: 2px 9px;
+  background: #363a42;
+  color: #dde1e7;
+  cursor: pointer;
+  font-size: 11px;
+}
+.fbtn:hover { border-color: var(--accent); }
+.fbtn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: #000;
+  font-weight: 800;
+}
+.mbar .stat {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--box-soft);
+  font-size: 10.5px;
+}
+.slink {
+  background: transparent;
+  border: 1px solid #5c6270;
+  color: var(--box-text);
+  padding: 1px 7px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+.slink:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- MESSAGE STREAM (Instant Full Display) ---------- */
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.log.hide-think .think { display: none; }
+.log.hide-tools .tool { display: none; }
+.log.cards-only > :not(.card):not(.hit):not(.sys):not(.loadbar):not(.standby-ac3) { display: none; }
+.log.is-standby {
+  padding: 12px;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* ---------- AC3 DATA SWALLOW STANDBY CONSOLE (Plan A) ---------- */
+.standby-ac3 {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: #000;
+  border: 2px solid var(--box-border);
+  position: relative;
+  overflow: hidden;
+}
+.standby-ac3 .sb-left {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--team, #2b5982), var(--team-d, #0b1c2c));
+  color: #fff;
+  transition: background .25s ease;
+}
+.standby-ac3 .sb-left::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px);
+}
+.standby-ac3 .sb-emblem {
+  position: absolute;
+  left: 50%;
+  top: 39%;
+  width: min(30vmin, 210px);
+  transform: translate(-50%, -50%);
+}
+.standby-ac3 .sb-emblem svg { width: 100%; height: auto; overflow: visible; }
+@keyframes sbDraw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes sbFillIn { 0% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: .2; } 100% { opacity: 1; } }
+.standby-ac3 .sb-emblem .d {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  animation: sbDraw .72s .08s cubic-bezier(.6, 0, .3, 1) backwards;
+}
+.standby-ac3 .sb-emblem .f {
+  fill: #fff;
+  stroke: none;
+  opacity: 1;
+  animation: sbFillIn .24s .76s backwards;
+}
+.standby-ac3 .sb-emblem .spin {
+  transform-origin: 100px 100px;
+  animation: spin 1.35s .05s cubic-bezier(.2, .7, .2, 1) both;
+}
+.standby-ac3 .sb-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: flash .38s .72s ease-out;
+  pointer-events: none;
+}
+.standby-ac3 .sb-maker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(39% + min(15vmin, 105px) + 14px);
+  text-align: center;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  letter-spacing: .26em;
+  font-size: clamp(11px, 1.5vmin, 14px);
+  padding-inline: 12px;
+  opacity: 1;
+  animation: sbFillIn .26s .84s backwards;
+}
+.standby-ac3 .sb-boottext {
+  position: absolute;
+  left: 6%;
+  right: 26%;
+  bottom: 7%;
+  font-family: var(--f-mono);
+  font-size: clamp(9.5px, 1.2vmin, 11.5px);
+  line-height: 1.55;
+  text-transform: uppercase;
+  opacity: .92;
+}
+.standby-ac3 .sb-boottext div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.standby-ac3 .sb-dots {
+  position: absolute;
+  right: 6%;
+  bottom: 7%;
+  display: grid;
+  grid-template-columns: repeat(6, 6px);
+  gap: 4px;
+}
+.standby-ac3 .sb-dots i { width: 6px; height: 6px; background: rgba(255, 255, 255, .22); }
+.standby-ac3 .sb-dots i.on { background: #fff; }
+
+.standby-ac3 .sb-right {
+  position: relative;
+  background: var(--cream);
+  color: var(--cream-ink);
+  overflow: hidden;
+}
+.standby-ac3 .sb-tag {
+  position: absolute;
+  left: 8%;
+  top: 7%;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  opacity: .62;
+}
+.standby-ac3 .sb-icons {
+  position: absolute;
+  right: 7%;
+  top: 7%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px;
+  border: 1.5px solid var(--cream-ink);
+}
+.standby-ac3 .sb-icons span { width: 14px; height: 14px; border: 1.5px solid var(--cream-ink); opacity: .22; transition: opacity .15s; }
+.standby-ac3 .sb-icons span.on { opacity: 1; }
+.standby-ac3 .sb-icons span:nth-child(2) { border-radius: 50%; }
+.standby-ac3 .sb-icons span:nth-child(3) { background: var(--cream-ink); }
+.standby-ac3 .sb-icons span:nth-child(4) { transform: rotate(45deg) scale(.8); }
+.standby-ac3 .sb-icons span:nth-child(5) { border-radius: 50% 0; }
+.standby-ac3 .sb-device {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 26%;
+  border: 2px solid var(--cream-ink);
+  border-radius: 9px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.standby-ac3 .sb-device .slot {
+  flex: 1;
+  min-width: 0;
+  border: 2px solid var(--cream-ink);
+  border-radius: 6px;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.standby-ac3 .sb-device .slot small {
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.25;
+}
+.standby-ac3 .sb-device .num {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: clamp(22px, 3.8vmin, 38px);
+  line-height: 1;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.standby-ac3 .sb-device .spec {
+  font-family: var(--f-mono);
+  font-size: 8.5px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.standby-ac3 .sb-status {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 14%;
+  border-top: 2px solid var(--cream-ink);
+  padding-top: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.standby-ac3 .sb-status::after { content: "▌"; margin-left: 3px; animation: blink .8s steps(1) infinite; }
+.standby-ac3 .sb-hint {
+  position: absolute;
+  left: 8%;
+  bottom: 6%;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  opacity: .58;
+}
+@media (max-width: 720px) {
+  .standby-ac3 { grid-template-columns: 1fr; grid-template-rows: 1.15fr 1fr; }
+}
+
+.idle {
+  margin: auto;
+  text-align: center;
+  color: var(--box-soft);
+  line-height: 1.9;
+  font-size: 13px;
+  padding: 24px 30px;
+  border: 1.5px solid #4c525e;
+  background: var(--box-d);
+}
+.idle strong {
+  display: block;
+  font-family: var(--f-mono);
+  letter-spacing: .22em;
+  color: var(--accent);
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.msg {
+  max-width: 84ch;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.msg.user {
+  align-self: flex-end;
+  background: var(--box-d);
+  border: 1px solid #636975;
+  border-right: 4px solid var(--accent);
+  padding: 9px 13px;
+  min-width: 180px;
+}
+.msg.ai {
+  border-left: 4px solid var(--team);
+  background: rgba(0, 0, 0, .14);
+  padding: 8px 13px;
+}
+.m-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  color: var(--box-mute);
+  margin-bottom: 4px;
+}
+.cp {
+  border: 1px solid #595f6b;
+  padding: 0 6px;
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  color: #d6dbe3;
+  background: var(--box-dd);
+  cursor: pointer;
+}
+.cp:hover { border-color: var(--accent); color: var(--accent); }
+.cp.done { background: var(--ok); color: #0b1c12; border-color: var(--ok); font-weight: 700; }
+
+/* Search Hit Highlight */
+.hit {
+  border: 1.5px solid var(--accent) !important;
+  border-left: 5px solid var(--accent) !important;
+  background: rgba(239, 168, 8, .13) !important;
+}
+.hit-tag {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  padding: 0 6px;
+  margin-left: 6px;
+}
+.flash-jump { animation: jumpFlash 1.1s ease-out; }
+@keyframes jumpFlash {
+  0%   { box-shadow: inset 0 0 0 3px var(--accent-hi); }
+  100% { box-shadow: none; }
+}
+
+.think { font-size: 12px; color: var(--box-soft); max-width: 84ch; }
+.think summary {
+  cursor: pointer;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--box-soft);
+  background: var(--box-d);
+  border-left: 3px solid #7d8594;
+  padding: 4px 10px;
+  list-style: none;
+  display: inline-block;
+}
+.think summary:hover { color: var(--accent); border-left-color: var(--accent); }
+.think summary::before { content: "▸ "; }
+.think[open] summary::before { content: "▾ "; }
+.think pre, .tool pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  line-height: 1.62;
+  margin: 5px 0 0;
+  padding: 8px 10px;
+  background: var(--box-dd);
+  border: 1px solid #404550;
+  border-left: 2px solid var(--accent);
+  max-height: 360px;
+  overflow-y: auto;
+  color: #c2cad4;
+}
+
+.tool { font-family: var(--f-mono); font-size: 11.5px; color: #cfd4dc; max-width: 100%; }
+.tool .ln {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  min-width: 0;
+  padding: 4px 9px;
+  background: var(--box-d);
+  border-left: 3px solid var(--team);
+}
+.tool .ln:hover { background: var(--row-hover); }
+.tool .tag { background: var(--team); color: #fff; font-weight: 700; padding: 0 6px; flex: none; font-size: 10.5px; }
+.tool .dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.tool .st { flex: none; font-weight: 700; }
+.tool .st.ok { color: var(--ok); }
+
+/* Question / Report Record Card (in-log only, no popup dialog) */
+.card {
+  border: 1.5px solid var(--accent);
+  background: rgba(239, 168, 8, .09);
+  padding: 10px 13px;
+  max-width: 84ch;
+  display: grid;
+  gap: 6px;
+}
+.card .chd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(239, 168, 8, .35);
+  padding-bottom: 4px;
+}
+.card .hd { font-family: var(--f-mono); font-weight: 800; font-size: 11.5px; color: var(--accent-hi); letter-spacing: .06em; }
+.card .bd { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.72; color: var(--box-text); }
+.card ul { margin: 2px 0 0; padding-left: 18px; color: var(--box-soft); display: grid; gap: 3px; }
+.card li.picked { color: var(--accent-hi); font-weight: 700; }
+.card .ans { font-family: var(--f-mono); font-size: 11.5px; color: var(--accent-hi); border-top: 1px dashed rgba(239, 168, 8, .3); padding-top: 5px; }
+
+.sys {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--box-mute);
+  text-align: center;
+  padding-block: 4px;
+}
+.loadbar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+.loadbar button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1.5px solid #000;
+  padding: 5px 16px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.loadbar button:hover { background: var(--accent-hi); }
+.err { color: var(--warn); padding: 14px; font-family: var(--f-mono); font-size: 12px; }
+
+/* ---------- BOTTOM R4 TICKER & KEY LEGEND ---------- */
+.foot {
+  border-top: 2px solid var(--frame-rule);
+  padding-top: 4px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  font-weight: 700;
+  overflow: hidden;
+}
+.ticker { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+.ticker span { display: inline-block; }
+.legend { flex: none; white-space: nowrap; opacity: .9; }
+
+/* ---------- START GATE ---------- */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #080a0d;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.gate-box {
+  text-align: center;
+  padding: 32px 48px;
+  border-top: 2px solid #4c8bc4;
+  border-bottom: 2px solid #efa808;
+  background: #0d1218;
+}
+.gate-sub { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .28em; color: #7bb4e6; margin-bottom: 8px; }
+.gate b { display: block; font-size: clamp(24px, 5vw, 42px); letter-spacing: .24em; color: #f2f4f7; }
+.gate b span { color: #efa808; }
+.gate p { margin: 18px 0 0; font-family: var(--f-mono); letter-spacing: .34em; font-size: 12px; animation: blink 1s steps(1) infinite; color: #efa808; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- AC3 DATA SWALLOW STARTUP CUT-IN (Startup ONLY, DBgpZCZQK5A) ---------- */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: #000;
+  cursor: pointer;
+}
+.boot.out { animation: bootOut .42s ease-in forwards; }
+@keyframes bootOut { to { opacity: 0; filter: brightness(2) blur(2px); } }
+
+.b-left {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #2b5982, #0b1c2c);
+  color: #fff;
+  clip-path: inset(0 100% 0 0);
+  animation: wipe .34s .04s cubic-bezier(.7, 0, .2, 1) forwards;
+}
+@keyframes wipe { to { clip-path: inset(0 0 0 0); } }
+.b-left::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px);
+}
+.b-emblem {
+  position: absolute;
+  left: 50%; top: 38%;
+  width: min(42vmin, 270px);
+  transform: translate(-50%, -50%);
+}
+.b-emblem svg { width: 100%; height: auto; overflow: visible; }
+.b-emblem .d { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.0s .32s cubic-bezier(.6, 0, .3, 1) forwards; }
+.b-emblem .f { fill: #fff; stroke: none; opacity: 0; animation: fillIn .25s 1.25s forwards; }
+.b-emblem .spin { transform-origin: 100px 100px; animation: spin 2.2s .25s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fillIn { 0% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: .2; } 100% { opacity: 1; } }
+@keyframes spin { from { transform: rotate(-180deg) scale(.62); } to { transform: none; } }
+
+.b-maker {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(38% + min(21vmin, 135px) + 14px);
+  text-align: center;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  letter-spacing: .3em;
+  font-size: clamp(12px, 2vmin, 16px);
+  opacity: 0;
+  animation: fillIn .3s 1.38s forwards;
+  padding-inline: 12px;
+}
+.b-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash .48s 1.22s ease-out; pointer-events: none; }
+@keyframes flash { 0% { opacity: .55; } 100% { opacity: 0; } }
+.b-boottext {
+  position: absolute;
+  left: 7%; right: 24%; bottom: 8%;
+  font-family: var(--f-mono);
+  font-size: clamp(10px, 1.5vmin, 12.5px);
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+.b-boottext div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-dots { position: absolute; right: 7%; bottom: 8%; display: grid; grid-template-columns: repeat(6, 7px); gap: 4px; }
+.b-dots i { width: 7px; height: 7px; background: rgba(255, 255, 255, .22); }
+.b-dots i.on { background: #fff; }
+
+.b-right {
+  position: relative;
+  background: var(--cream);
+  color: var(--cream-ink);
+  transform: translateX(100%);
+  animation: slideIn .38s .14s cubic-bezier(.7, 0, .2, 1) forwards;
+  overflow: hidden;
+}
+@keyframes slideIn { to { transform: none; } }
+.b-icons {
+  position: absolute;
+  right: 7%; top: 7%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1.5px solid var(--cream-ink);
+}
+.b-icons span { width: 16px; height: 16px; border: 1.5px solid var(--cream-ink); opacity: .2; }
+.b-icons span.on { opacity: 1; }
+.b-icons span:nth-child(2) { border-radius: 50%; }
+.b-icons span:nth-child(3) { background: var(--cream-ink); }
+.b-icons span:nth-child(4) { transform: rotate(45deg) scale(.8); }
+.b-icons span:nth-child(5) { border-radius: 50% 0; }
+
+.b-device {
+  position: absolute;
+  left: 9%; right: 9%; bottom: 24%;
+  border: 2px solid var(--cream-ink);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.b-device .slot {
+  flex: 1;
+  min-width: 0;
+  border: 2px solid var(--cream-ink);
+  border-radius: 6px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.b-device .slot small { font-family: var(--f-mono); font-size: 10px; font-weight: 700; letter-spacing: .12em; line-height: 1.25; }
+.b-device .num {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: clamp(26px, 5.2vmin, 46px);
+  line-height: 1;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.b-device .spec { font-family: var(--f-mono); font-size: 9px; line-height: 1.4; text-transform: uppercase; font-weight: 700; }
+.b-status {
+  position: absolute;
+  left: 9%; right: 9%; bottom: 14%;
+  border-top: 2px solid var(--cream-ink);
+  padding-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 1.6em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.b-status::after { content: "▌"; animation: blink .6s steps(1) infinite; }
+.b-skip { position: absolute; left: 9%; bottom: 6%; font-family: var(--f-mono); font-size: 10px; letter-spacing: .18em; opacity: .55; }
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 900px) {
+  body { padding: 4px; }
+  .main { grid-template-columns: 1fr; }
+  .main.reading .left-pane { display: none; }
+  .main:not(.reading) .right { display: none; }
+  .back { display: inline-block; }
+  .banner { grid-template-columns: 1fr; }
+  .team-ci { border-right: 0; border-bottom: 2px solid var(--box-border); }
+  .legend { display: none; }
+}
+@media (max-width: 640px) {
+  .boot { grid-template-columns: 1fr; grid-template-rows: 1.25fr 1fr; }
+  .b-right { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" role="button" tabindex="0" aria-label="開始">
+  <div class="gate-box">
+    <div class="gate-sub">DATA SWALLOW LINK // R4 ARCHIVE CONSOLE</div>
+    <b>HUB<span>//</span>ARCHIVE</b>
+    <p>PRESS ENTER OR CLICK</p>
+  </div>
+</div>
+
+<div class="shell">
+  <header class="head">
+    <div class="mode">*Mode : Archive</div>
+    <div class="teams" id="chips" role="group" aria-label="AIアプリで絞り込み"></div>
+    <span class="sp"></span>
+    <div class="top-ctrls">
+      <div class="theme-wrap">
+        <label for="optTheme">COLOR</label>
+        <select id="optTheme" aria-label="画面カラーテーマ">
+          <option value="dark-amber">DARK AMBER</option>
+          <option value="r4-amber">R4 AMBER</option>
+          <option value="charcoal">CHARCOAL</option>
+          <option value="cream">CREAM</option>
+        </select>
+      </div>
+      <button class="sync-btn" id="syncBtn" type="button" title="各AIアプリの履歴をアーカイブへ取り込む">⟳ SYNC</button>
+      <button class="snd-btn" id="sndBtn" type="button" aria-pressed="true">SOUND : <b id="sndTxt">ON</b></button>
+    </div>
+  </header>
+
+  <section class="sync-bar" id="syncBar" aria-live="polite" hidden></section>
+
+  <main class="main" id="mainGrid">
+    <section class="pane left-pane">
+      <span class="mtab">*Records <b id="recCount">-</b></span>
+      <div class="box">
+        <form class="sbar" id="searchForm">
+          <div class="sbar-in">
+            <input id="q" type="search" placeholder="全文検索（3文字以上は高速）" aria-label="全文検索">
+            <span class="khint" aria-hidden="true">/</span>
+          </div>
+          <button type="submit">SEARCH</button>
+        </form>
+        <div class="list" id="list" role="listbox" aria-label="会話一覧"></div>
+      </div>
+    </section>
+
+    <section class="right">
+      <div class="banner" id="banner">
+        <div class="team-ci">
+          <div class="portrait" id="ciPortrait"></div>
+          <div class="ci-meta">
+            <span class="k">TEAM CI</span>
+            <b id="ciName">HUB ARCHIVE</b>
+            <span class="cnt" id="ciCount">STANDBY</span>
+          </div>
+        </div>
+        <div class="scene">
+          <div>
+            <div class="scene-top">
+              <button class="back" id="backBtn" type="button">◀ LIST</button>
+              <h1 id="pTitle">左の一覧から会話を選択してください</h1>
+            </div>
+            <div class="smeta" id="pMeta"><span>READ-ONLY ARCHIVE CONSOLE</span></div>
+          </div>
+          <div class="jumps" id="jumps">
+            <button class="jbtn" id="jumpQ" type="button" disabled>★ Question へ (0)</button>
+            <button class="jbtn alt" id="jumpR" type="button" disabled>★ Report へ (0)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane">
+        <span class="mtab">*Message <b>INSTANT VIEW</b></span>
+        <div class="box">
+          <div class="mbar">
+            <button class="fbtn" id="btnThink" type="button" aria-pressed="true">■ 思考</button>
+            <button class="fbtn" id="btnTools" type="button" aria-pressed="true">■ ツール</button>
+            <button class="fbtn" id="btnCards" type="button" aria-pressed="false">□ 質問・報告のみ</button>
+            <span class="stat">
+              <span id="msgStat">STANDBY</span>
+              <button class="slink" id="btnTop" type="button" title="先頭へ">▲</button>
+              <button class="slink" id="btnBot" type="button" title="末尾へ">▼</button>
+            </span>
+          </div>
+          <div class="log" id="log">
+            <div class="idle"><strong>STANDBY</strong>左の一覧から会話を選ぶと、履歴を一括表示します。<br>キーボードの ↑↓ と Enter でも素早く切り替えられます。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="ticker"><span id="tickerTxt">Attention please. | Read-only Archive Console | HUB//R4</span></div>
+    <div class="legend">[↑↓] List &nbsp; [Enter] Open &nbsp; [/] Search &nbsp; [Esc] Clear</div>
+  </footer>
+</div>
+
+<script>
+// ---------- AI アプリごとのチームプロファイル (オリジナルのチームカラーと図形) ----------
+const PROFILES = {
+  hub:         { name: "HUB ARCHIVE", short: "HUB",     maker: "LOCAL AI HUB / DATA SWALLOW", c1: "#2b5982", c2: "#0b1c2c", emblem: "hub" },
+  zoocode:     { name: "Zoocode",     short: "ZOOCODE", maker: "ZOOCODE / PRIMARY CONSOLE",   c1: "#127a6e", c2: "#05261f", emblem: "chevron" },
+  claude_code: { name: "Claude Code", short: "CLAUDE",  maker: "CLAUDE CODE / TERMINAL UNIT", c1: "#b5532c", c2: "#4a1d0e", emblem: "ring" },
+  codex:       { name: "Codex",       short: "CODEX",   maker: "CODEX / CLI UNIT",            c1: "#3d4aa8", c2: "#0f1440", emblem: "grid" },
+  strata:      { name: "Strata",      short: "STRATA",  maker: "STRATA / LAYER SYSTEM",       c1: "#7a3a96", c2: "#240b33", emblem: "wave" },
+  agentchattr: { name: "agentchattr", short: "CHATTR",  maker: "AGENTCHATTR / CHAT ROOM",     c1: "#2f7a5c", c2: "#0b2a1f", emblem: "ring" },
+  antigravity: { name: "Antigravity", short: "AGY",     maker: "ANTIGRAVITY / CLI AGENT",     c1: "#00897b", c2: "#052624", emblem: "chevron" }
+};
+const prof = (s) => PROFILES[s] || { name: s, short: String(s).toUpperCase().slice(0, 8), maker: String(s).toUpperCase(), c1: "#4a5560", c2: "#14181c", emblem: "grid" };
+
+function emblemSVG(type) {
+  const P = (d, cls = "d") => `<path class="${cls}" pathLength="1" d="${d}"/>`;
+  const C = (r, cx = 100, cy = 100, cls = "d") => `<circle class="${cls}" pathLength="1" cx="${cx}" cy="${cy}" r="${r}"/>`;
+  let s = "";
+  if (type === "hub") {
+    const sp = [0, 60, 120, 180, 240, 300].map((a) => { const r = a * Math.PI / 180; return [100 + 70 * Math.cos(r), 100 + 70 * Math.sin(r)]; });
+    s = `<g class="spin">${C(88)}</g>${sp.map(([x, y]) => P(`M100 100 L${x.toFixed(1)} ${y.toFixed(1)}`)).join("")}${sp.map(([x, y]) => C(9, x.toFixed(1), y.toFixed(1), "f")).join("")}${C(20, 100, 100, "f")}`;
+  } else if (type === "ring") {
+    s = `<g class="spin">${C(86)}${P("M100 30 A70 70 0 0 1 170 100")}${P("M100 170 A70 70 0 0 1 30 100")}</g>${P("M100 52 L142 128 L58 128 Z")}${P("M100 80 L120 116 L80 116 Z", "f")}`;
+  } else if (type === "chevron") {
+    s = `<g class="spin">${C(86)}</g>${P("M40 70 L100 40 L160 70")}${P("M40 105 L100 75 L160 105")}${P("M40 140 L100 110 L160 140 L100 170 Z", "f")}`;
+  } else if (type === "wave") {
+    s = `<g class="spin">${P("M30 30 H170 V170 H30 Z")}</g>${P("M40 80 Q70 50 100 80 T160 80")}${P("M40 110 Q70 80 100 110 T160 110")}${P("M40 140 Q70 110 100 140 T160 140 L160 160 L40 160 Z", "f")}`;
+  } else {
+    s = `<g class="spin">${C(88)}</g>${P("M50 50 H90 V90 H50 Z")}${P("M110 50 H150 V90 H110 Z")}${P("M50 110 H90 V150 H50 Z")}${P("M110 110 H150 V150 H110 Z", "f")}`;
+  }
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">${s}</svg>`;
+}
+
+const HUB_API_BASE = window.__HUB_API_BASE__ || "";
+const HUB_SESSION_TOKEN = window.__SESSION_TOKEN__ || "";
+const HUB_EMBEDDED = Boolean(window.__HUB_EMBEDDED__) || new URLSearchParams(location.search).get("embed") === "1";
+if (HUB_EMBEDDED) document.documentElement.classList.add("embedded");
+
+const $ = (id) => document.getElementById(id);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const fmtN = (n) => Number(n || 0).toLocaleString("ja-JP");
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function _hubHeaders(extra = {}) {
+  const h = { ...extra };
+  if (HUB_SESSION_TOKEN) h["X-Session-Token"] = HUB_SESSION_TOKEN;
+  return h;
+}
+async function api(path) {
+  const r = await fetch(HUB_API_BASE + path, { headers: _hubHeaders() });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+async function apiPost(path, headers = {}) {
+  const r = await fetch(HUB_API_BASE + path, { method: "POST", headers: _hubHeaders(headers) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || j.log || `HTTP ${r.status}`);
+  return j;
+}
+
+// ---------- 設定保存 (テーマ・音・表示フィルタ) ----------
+const prefs = { theme: "dark-amber", sound: true, think: true, tools: true, cardsOnly: false };
+try {
+  const saved = JSON.parse(localStorage.getItem("hub-r4-prefs") || "{}");
+  if (["dark-amber", "r4-amber", "charcoal", "cream"].includes(saved.theme)) prefs.theme = saved.theme;
+  if (typeof saved.sound === "boolean") prefs.sound = saved.sound;
+  if (typeof saved.think === "boolean") prefs.think = saved.think;
+  if (typeof saved.tools === "boolean") prefs.tools = saved.tools;
+  if (typeof saved.cardsOnly === "boolean") prefs.cardsOnly = saved.cardsOnly;
+} catch (e) {}
+function savePrefs() { try { localStorage.setItem("hub-r4-prefs", JSON.stringify(prefs)); } catch (e) {} }
+
+function applyTheme(t) {
+  prefs.theme = t;
+  document.documentElement.setAttribute("data-theme", t);
+  $("optTheme").value = t;
+  savePrefs();
+}
+function applySoundBtn() {
+  $("sndBtn").setAttribute("aria-pressed", String(prefs.sound));
+  $("sndTxt").textContent = prefs.sound ? "ON" : "OFF";
+}
+function applyFilters() {
+  const log = $("log");
+  log.classList.toggle("hide-think", !prefs.think);
+  log.classList.toggle("hide-tools", !prefs.tools);
+  log.classList.toggle("cards-only", prefs.cardsOnly);
+  $("btnThink").setAttribute("aria-pressed", String(prefs.think));
+  $("btnThink").textContent = (prefs.think ? "■ " : "□ ") + "思考" + (viewCounts.think ? ` (${viewCounts.think})` : "");
+  $("btnTools").setAttribute("aria-pressed", String(prefs.tools));
+  $("btnTools").textContent = (prefs.tools ? "■ " : "□ ") + "ツール" + (viewCounts.tools ? ` (${viewCounts.tools})` : "");
+  $("btnCards").setAttribute("aria-pressed", String(prefs.cardsOnly));
+  $("btnCards").textContent = (prefs.cardsOnly ? "■ " : "□ ") + "質問・報告のみ";
+}
+
+// ---------- PS1 R4 / AC3 サウンドエンジン (乾いて粒立ちの良い90年代ナムコ風SE) ----------
+const SFX = (() => {
+  let ctx = null, lastCursor = 0;
+  function ensure() {
+    if (!prefs.sound) return null;
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur = 0.045, type = "triangle", vol = 0.055, toFreq = 0, delay = 0, cutoff = 3800) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + delay;
+    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (toFreq) o.frequency.exponentialRampToValueAtTime(Math.max(20, toFreq), t + dur);
+    f.type = "lowpass"; f.frequency.setValueAtTime(cutoff, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.004, dur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  return {
+    // R4 solid menu SE
+    cursor(force = false) {
+      const now = performance.now();
+      if (!force && now - lastCursor < 42) return;
+      lastCursor = now;
+      tone(1480, 0.026, "triangle", 0.036, 1760, 0, 3400);
+    },
+    select() {
+      tone(1046.5, 0.045, "triangle", 0.052, 0, 0, 3600);
+      tone(1567.98, 0.085, "triangle", 0.048, 0, 0.032, 3600);
+    },
+    team() {
+      tone(880, 0.04, "triangle", 0.048, 0, 0, 3200);
+      tone(1318.5, 0.075, "triangle", 0.045, 0, 0.028, 3600);
+    },
+    jump() {
+      tone(1174.66, 0.04, "sine", 0.045, 1567.98, 0, 4200);
+    },
+    back() {
+      tone(783.99, 0.04, "triangle", 0.04, 523.25, 0, 2600);
+    },
+    // AC3 Data Swallow startup SE
+    bootStart() {
+      tone(90, 0.34, "sawtooth", 0.048, 860, 0, 1800);
+      tone(1400, 0.04, "square", 0.026, 0, 0.32, 3200);
+      tone(680, 0.44, "triangle", 0.042, 1720, 0.34, 3800);
+    },
+    bootIcon() { tone(2100, 0.02, "square", 0.016, 0, 0, 3400); },
+    bootLog()  { tone(2800, 0.01, "square", 0.012, 0, 0, 2800); },
+    bootLock() {
+      tone(523.25, 0.11, "triangle", 0.05, 0, 0, 3600);
+      tone(1046.5, 0.22, "triangle", 0.045, 0, 0.08, 4200);
+    },
+    bootExit() { tone(1760, 0.09, "triangle", 0.04, 1318.5, 0, 3800); }
+  };
+})();
+
+// ---------- 開始時専用: AC3 DATA SWALLOW ブート演出 (DBgpZCZQK5A 準拠) ----------
+function dataSwallowBoot({ lines, status, num, label = "ARCHIVE<br>RECORDS" }) {
+  const p = PROFILES.hub;
+  const b = el("div", "boot");
+  b.innerHTML = `
+    <div class="b-left">
+      <div class="b-emblem">${emblemSVG(p.emblem)}</div>
+      <div class="b-maker"></div>
+      <div class="b-boottext"></div>
+      <div class="b-dots">${"<i></i>".repeat(24)}</div>
+      <div class="b-flash"></div>
+    </div>
+    <div class="b-right">
+      <div class="b-icons">${"<span></span>".repeat(6)}</div>
+      <div class="b-device">
+        <div class="slot"><small>${label}</small><span class="num">0</span></div>
+        <div class="spec">HUB-T<br>DATA<br>LINK</div>
+      </div>
+      <div class="b-status"></div>
+      <div class="b-skip">CLICK / ENTER TO SKIP</div>
+    </div>`;
+  b.querySelector(".b-maker").textContent = p.maker;
+  document.body.appendChild(b);
+
+  let skipped = false;
+  const skip = () => { skipped = true; };
+  b.addEventListener("click", skip);
+  const keySkip = (e) => { if (["Enter", "Escape", " "].includes(e.key)) { e.preventDefault(); skip(); } };
+  window.addEventListener("keydown", keySkip);
+  const until = async (ms) => { const end = performance.now() + ms; while (!skipped && performance.now() < end) await wait(16); };
+
+  return (async () => {
+    SFX.bootStart();
+    await until(320);
+    const icons = b.querySelectorAll(".b-icons span"), dots = b.querySelectorAll(".b-dots i");
+    (async () => { for (const i of icons) { if (skipped) break; i.classList.add("on"); SFX.bootIcon(); await wait(100); } })();
+    const dotTimer = setInterval(() => dots.forEach((d) => d.classList.toggle("on", Math.random() > .55)), 90);
+    const numEl = b.querySelector(".num");
+    (async () => { for (let k = 0; k <= 18 && !skipped; k++) { numEl.textContent = fmtN(Math.round(num * k / 18)); await wait(28); } numEl.textContent = fmtN(num); })();
+    const st = b.querySelector(".b-status");
+    (async () => {
+      for (const line of status) {
+        st.textContent = "";
+        for (const ch of line) { if (skipped) return; st.textContent += ch; await wait(20); }
+        await wait(240);
+      }
+    })();
+    await until(840);
+    if (!skipped) SFX.bootLock();
+    const bt = b.querySelector(".b-boottext");
+    for (const line of lines) {
+      const row = el("div"); bt.appendChild(row);
+      for (const ch of String(line)) { if (skipped) break; row.textContent += ch; if (Math.random() > .78) SFX.bootLog(); await wait(9); }
+      if (skipped) row.textContent = String(line);
+      await until(35);
+    }
+    await until(500);
+    clearInterval(dotTimer);
+    SFX.bootExit();
+    b.classList.add("out");
+    await wait(420);
+    b.remove();
+    window.removeEventListener("keydown", keySkip);
+  })();
+}
+
+// ---------- チーム CI バナー更新 ----------
+function setTeamCI(p, countLabel) {
+  document.documentElement.style.setProperty("--team", p.c1);
+  document.documentElement.style.setProperty("--team-d", p.c2);
+  $("ciPortrait").innerHTML = `${emblemSVG(p.emblem)}<small>${p.short}</small>`;
+  $("ciName").textContent = p.name.toUpperCase();
+  if (countLabel != null) $("ciCount").textContent = countLabel;
+}
+
+// ---------- AC3 DATA SWALLOW STANDBY コンソール（会話未選択時の常駐画面） ----------
+let _standbyDotTimer = null;
+let _standbyRunToken = 0;
+
+function stopStandbyEffects() {
+  _standbyRunToken++;
+  if (_standbyDotTimer) {
+    clearInterval(_standbyDotTimer);
+    _standbyDotTimer = null;
+  }
+}
+
+function renderStandbyConsole() {
+  if (viewer.conv) return;
+  const log = $("log");
+  if (!log) return;
+  stopStandbyEffects();
+  const runToken = _standbyRunToken;
+
+  const ov = state.overview || { conversations: 0, messages: 0, sources: [] };
+  const p = state.source ? prof(state.source) : PROFILES.hub;
+  const count = state.source
+    ? (ov.sources.find((x) => x.source === state.source)?.conversations || 0)
+    : (ov.conversations || 0);
+  const sourcesLine = (ov.sources || []).map((s) => prof(s.source).short).join(" / ") || "NONE";
+  const slotLabel = state.source ? `${p.short}<br>RECORDS` : "ARCHIVE<br>RECORDS";
+  const logLines = state.source
+    ? [
+        `DATA SWALLOW // ${p.short} LINK`,
+        `UNIT ${p.name.toUpperCase()}`,
+        `RECORDS ${fmtN(count)} / TOTAL ${fmtN(ov.conversations || 0)}`,
+        `MESSAGES ${fmtN(ov.messages || 0)}`,
+        "STANDBY -> SELECT RECORD"
+      ]
+    : [
+        "DATA SWALLOW // HUB ARCHIVE OS",
+        `CONVERSATIONS ${fmtN(ov.conversations || 0)}`,
+        `MESSAGES ${fmtN(ov.messages || 0)}`,
+        `SOURCES ${sourcesLine}`,
+        "STANDBY -> SELECT RECORD"
+      ];
+
+  log.classList.add("is-standby");
+  log.innerHTML = "";
+  const root = el("div", "standby-ac3");
+  root.innerHTML = `
+    <div class="sb-left">
+      <div class="sb-emblem">${emblemSVG(p.emblem)}</div>
+      <div class="sb-maker"></div>
+      <div class="sb-boottext"></div>
+      <div class="sb-dots">${"<i></i>".repeat(24)}</div>
+      <div class="sb-flash"></div>
+    </div>
+    <div class="sb-right">
+      <div class="sb-tag">STANDBY // DATA SWALLOW</div>
+      <div class="sb-icons">${"<span></span>".repeat(6)}</div>
+      <div class="sb-device">
+        <div class="slot"><small>${slotLabel}</small><span class="num">0</span></div>
+        <div class="spec">HUB-T<br>DATA<br>LINK</div>
+      </div>
+      <div class="sb-status">左の一覧から会話を選ぶと、履歴を一括表示します</div>
+      <div class="sb-hint">[↑↓] LIST &nbsp; [ENTER] OPEN &nbsp; [/] SEARCH</div>
+    </div>`;
+  root.querySelector(".sb-maker").textContent = p.maker;
+  const bt = root.querySelector(".sb-boottext");
+  for (const line of logLines) bt.appendChild(el("div", "", line));
+  log.appendChild(root);
+
+  const icons = root.querySelectorAll(".sb-icons span");
+  const dots = root.querySelectorAll(".sb-dots i");
+  const numEl = root.querySelector(".num");
+
+  // 初期ドット点灯＋控えめな稼働点滅
+  dots.forEach((d, idx) => d.classList.toggle("on", idx % 3 === 0 || idx % 5 === 1));
+  _standbyDotTimer = setInterval(() => {
+    if (runToken !== _standbyRunToken || viewer.conv) {
+      stopStandbyEffects();
+      return;
+    }
+    dots.forEach((d) => d.classList.toggle("on", Math.random() > .58));
+  }, 420);
+
+  // アイコン順次点灯（無音）
+  (async () => {
+    for (const ic of icons) {
+      if (runToken !== _standbyRunToken) return;
+      ic.classList.add("on");
+      await wait(70);
+    }
+  })();
+
+  // レコード数カウントアップ（無音）
+  (async () => {
+    const steps = 14;
+    for (let k = 0; k <= steps; k++) {
+      if (runToken !== _standbyRunToken) return;
+      numEl.textContent = fmtN(Math.round(count * k / steps));
+      await wait(24);
+    }
+    if (runToken === _standbyRunToken) numEl.textContent = fmtN(count);
+  })();
+}
+
+// ---------- ツール／質問／完了報告パーサ ----------
+const TAGS = [
+  [/^(read_file|Read|read|view)$/i, "READ"], [/^(apply_diff|Edit|MultiEdit|edit|insert_content|search_and_replace|apply_patch)$/i, "EDIT"],
+  [/^(write_to_file|Write|write)$/i, "WRITE"], [/^(execute_command|PowerShell|Bash|shell_command|shell|exec|read_command_output)$/i, "RUN"],
+  [/^(search_files|Grep|Glob|codebase_search|grep)$/i, "SEARCH"], [/^(list_files|LS)$/i, "LIST"],
+  [/(update_todo_list|update_plan|TodoWrite)/i, "PLAN"], [/^(new_task|Agent|Task)$/i, "SUBTASK"],
+  [/^(WebSearch|WebFetch)$/i, "WEB"], [/^(switch_mode)$/i, "MODE"]
+];
+function tagOf(name) {
+  const mcp = name.match(/^mcp(?:--|__)([^-_]+(?:[-_][^-_]+)*?)(?:--|__)(.+)$/);
+  if (mcp) return ["MCP", `${mcp[1]} / ${mcp[2]}`];
+  for (const [re, t] of TAGS) if (re.test(name)) return [t, ""];
+  return [name.toUpperCase().slice(0, 14), ""];
+}
+function parseCall(text) {
+  const sp = text.indexOf(" ");
+  const name = sp < 0 ? text : text.slice(0, sp), raw = sp < 0 ? "" : text.slice(sp + 1);
+  let args = null; try { args = JSON.parse(raw); } catch (e) {}
+  if (typeof args === "string") { try { args = JSON.parse(args); } catch (e) {} }
+  return { name, raw, args: args && typeof args === "object" ? args : null };
+}
+function partial(raw, key) {
+  const m = raw.match(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)`));
+  if (!m) return "";
+  const s = m[1].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/, "");
+  try { return JSON.parse(`"${s}"`); } catch (e) { return s; }
+}
+function partialAll(raw, key) {
+  return [...raw.matchAll(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`, "g"))].map((m) => { try { return JSON.parse(`"${m[1]}"`); } catch (e) { return m[1]; } });
+}
+const DETAIL_KEYS = ["path", "file_path", "command", "pattern", "query", "regex", "url", "description", "message", "mode", "prompt"];
+function detailOf(args, raw) {
+  if (!args) { for (const k of DETAIL_KEYS) { const v = partial(raw, k); if (v) return v; } return raw; }
+  for (const k of DETAIL_KEYS) if (typeof args[k] === "string" && args[k]) return args[k];
+  if (Array.isArray(args.args) && args.args[0]?.path) return args.args.map((a) => a.path).join(", ");
+  if (typeof args.todos === "string") return args.todos.split("\n").length + " 項目";
+  return raw;
+}
+const clean = (t) => String(t || "").replace(/<\/?(user_message|answer|feedback|task)>/g, "").trim();
+function suggestions(fu) {
+  if (Array.isArray(fu)) return fu.map((x) => typeof x === "string" ? x : (x?.text ?? x?.answer ?? "")).filter(Boolean);
+  if (typeof fu === "string") return [...fu.matchAll(/<suggest[^>]*>([\s\S]*?)<\/suggest>/g)].map((m) => m[1].trim());
+  return [];
+}
+function hms(ms) {
+  if (!(ms > 0)) return "--:--";
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0");
+}
+
+function makeCopyBtn(text) {
+  const b = el("button", "cp", "COPY");
+  b.type = "button";
+  b.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand("copy"); ta.remove();
+      } catch {}
+    }
+    if (ok) {
+      SFX.jump();
+      b.textContent = "COPIED"; b.classList.add("done");
+      setTimeout(() => { b.textContent = "COPY"; b.classList.remove("done"); }, 1100);
+    }
+  });
+  return b;
+}
+
+// ---------- 一覧 & チーム選択バー ----------
+const state = { source: "", q: "", offset: 0, overview: null, kbIdx: -1 };
+function updateTicker() {
+  const ov = state.overview;
+  const teamLabel = state.source ? prof(state.source).name.toUpperCase() : "ALL TEAMS";
+  const count = state.source
+    ? (ov?.sources.find((x) => x.source === state.source)?.conversations || 0)
+    : (ov?.conversations || 0);
+  $("tickerTxt").textContent = `Attention please. | Read-only Archive Console | ${teamLabel}: ${fmtN(count)} records | Total: ${fmtN(ov?.messages || 0)} messages`;
+}
+
+function renderChips() {
+  const box = $("chips"); box.innerHTML = "";
+  const all = [{ source: "", conversations: state.overview.conversations }, ...state.overview.sources];
+  const activeEntry = all.find((x) => x.source === state.source) || all[0];
+  $("recCount").textContent = fmtN(activeEntry.conversations);
+  for (const s of all) {
+    const b = el("button", "tchip"); b.type = "button";
+    const c = s.source ? prof(s.source).c1 : "#161100";
+    b.style.setProperty("--c", c);
+    b.setAttribute("aria-pressed", String(state.source === s.source));
+    b.append(el("i"), el("span", "", s.source ? prof(s.source).short : "ALL"), el("small", "", fmtN(s.conversations)));
+    b.addEventListener("mouseenter", () => SFX.cursor());
+    b.addEventListener("click", () => {
+      state.source = s.source;
+      SFX.team();
+      if (!viewer.conv) {
+        setTeamCI(s.source ? prof(s.source) : PROFILES.hub, fmtN(s.conversations) + " REC");
+        renderStandbyConsole();
+      }
+      renderChips();
+      updateTicker();
+      loadList(true);
+    });
+    box.appendChild(b);
+  }
+}
+
+function itemRow(c, numIdx, hit) {
+  const b = el("button", "row"); b.type = "button"; b.dataset.id = c.id;
+  if (hit) b.dataset.hitSeq = String(hit.hit_seq);
+  b.setAttribute("role", "option");
+  b.style.setProperty("--c", prof(c.source).c1);
+  const isCur = viewer.conv && viewer.conv.id === c.id;
+  if (isCur) b.classList.add("cur");
+  const idx = el("span", "n", isCur ? "▶" : String(numIdx).padStart(2, "0"));
+  idx.dataset.num = String(numIdx).padStart(2, "0");
+  const bd = el("span", "bd");
+  bd.append(el("span", "tt", c.title || "(無題)"));
+  const m = el("span", "mt");
+  m.append(el("span", "", prof(c.source).short), el("span", "", hit ? hit.hit_time : c.updated), el("span", "", fmtN(c.messages) + " msg"));
+  if (hit) m.append(el("span", "", hit.hits + " hit"));
+  bd.append(m);
+  if (c.workspace) bd.append(el("span", "ws", c.workspace));
+  if (hit) bd.append(el("span", "sn", hit.snippet));
+  b.append(el("i"), idx, bd);
+  b.addEventListener("mouseenter", () => SFX.cursor());
+  b.addEventListener("click", () => openConversation(c.id, hit ? hit.hit_seq : -1));
+  return b;
+}
+
+let listToken = 0;
+async function loadList(reset) {
+  const list = $("list"), token = ++listToken;
+  if (reset) { state.offset = 0; state.kbIdx = -1; list.innerHTML = ""; list.scrollTop = 0; }
+  list.querySelector(".more")?.remove();
+  try {
+    if (state.q) {
+      list.appendChild(el("div", "note", "検索中…"));
+      const rows = await api(`/api/search?q=${encodeURIComponent(state.q)}&source=${encodeURIComponent(state.source)}`);
+      if (token !== listToken) return;
+      list.innerHTML = "";
+      list.appendChild(el("div", "note", `「${state.q}」 ${rows.length} 件の会話${rows.length >= 40 ? "（上位40件）" : ""}`));
+      rows.forEach((r, i) => list.appendChild(itemRow(r, i + 1, r)));
+    } else {
+      const startIdx = state.offset;
+      const rows = await api(`/api/conversations?source=${encodeURIComponent(state.source)}&offset=${state.offset}&limit=50`);
+      if (token !== listToken) return;
+      rows.forEach((r, i) => list.appendChild(itemRow(r, startIdx + i + 1)));
+      state.offset += rows.length;
+      if (rows.length === 50) {
+        const more = el("button", "more", "LOAD MORE (+50)"); more.type = "button";
+        more.addEventListener("click", () => { SFX.select(); loadList(false); });
+        list.appendChild(more);
+      }
+      if (!state.offset) {
+        const isInitialEmpty = !state.source && (state.overview?.conversations || 0) === 0;
+        const syncOff = $("syncBtn")?.disabled;
+        const emptyMsg = isInitialEmpty
+          ? (syncOff
+              ? "アーカイブに会話がまだありません（--no-sync モード）。CLI で history/history_store.py を実行して取り込んでください。"
+              : "アーカイブに会話がまだありません。右上の「⟳ SYNC」を押すと各AIツールの履歴を取り込めます。")
+          : "会話がありません。";
+        list.appendChild(el("div", "note", emptyMsg));
+      }
+    }
+  } catch (e) { list.appendChild(el("div", "err", "読み込めませんでした: " + e.message)); }
+}
+
+$("searchForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  state.q = $("q").value.trim();
+  SFX.select();
+  loadList(true);
+});
+$("q").addEventListener("search", () => {
+  if (!$("q").value.trim() && state.q) { state.q = ""; loadList(true); }
+});
+
+// ---------- 会話の一括即時表示 ----------
+const PAGE_SIZE = 600;
+const viewer = { conv: null, p: null, token: 0, start: 0, end: 0, hitSeq: -1, qNodes: [], rNodes: [], qIdx: -1, rIdx: -1 };
+const viewCounts = { think: 0, tools: 0, edits: 0, asks: 0 };
+
+function buildNodes(messages, p, conv, hitSeq) {
+  const frag = document.createDocumentFragment();
+  let lastTool = null;
+  let hitEl = null;
+
+  for (let idx = 0; idx < messages.length; idx++) {
+    const m = messages[idx];
+    const isHit = hitSeq >= 0 && m.seq === hitSeq;
+    let node = null;
+
+    if (m.kind === "text") {
+      const text = clean(m.text);
+      if (!text) continue;
+      if (/^\[Sliding window truncation/.test(text)) {
+        node = el("div", "sys", "— " + text.replace(/[[\]]/g, "") + " —");
+      } else {
+        const user = m.role === "user";
+        node = el("div", "msg " + (user ? "user" : "ai"));
+        const top = el("div", "m-top");
+        const who = el("span", "", (user ? "USER · " : p.short + " · ") + m.time);
+        if (isHit) who.appendChild(el("span", "hit-tag", "SEARCH HIT"));
+        top.append(who, makeCopyBtn(text));
+        node.append(top, el("div", "", text));
+      }
+    } else if (m.kind === "reasoning") {
+      viewCounts.think++;
+      const d = el("details", "think");
+      const s = el("summary", "", `THINKING · ${fmtN(m.text.length)} 字（クリックで展開）`);
+      if (isHit) { s.appendChild(el("span", "hit-tag", "SEARCH HIT")); d.open = true; }
+      d.append(s, el("pre", "", m.text));
+      node = d;
+    } else if (m.kind === "tool_call") {
+      const call = parseCall(m.text);
+      const sp = buildSpecialCard(call, m, messages, idx, conv, isHit);
+      if (sp) {
+        if (sp.consumedNext) idx++;
+        node = sp.card;
+        if (sp.mode === "Question") viewer.qNodes.push(node);
+        else viewer.rNodes.push(node);
+      } else {
+        viewCounts.tools++;
+        const [tag, extra] = tagOf(call.name);
+        if (tag === "EDIT" || tag === "WRITE") viewCounts.edits++;
+        const t = el("div", "tool");
+        const ln = el("div", "ln");
+        ln.append(
+          el("span", "tag", tag),
+          el("span", "dt", (extra ? extra + "  " : "") + String(detailOf(call.args, call.raw)).replace(/\s+/g, " ").slice(0, 240)),
+          el("span", "st", "…")
+        );
+        ln.title = call.name;
+        const det = el("pre", "", call.raw);
+        det.hidden = !isHit;
+        ln.addEventListener("click", () => { det.hidden = !det.hidden; SFX.cursor(true); });
+        t.append(ln, det);
+        lastTool = t;
+        node = t;
+      }
+    } else if (m.kind === "tool_result") {
+      if (lastTool) {
+        const st = lastTool.querySelector(".st");
+        if (st) { st.textContent = "OK"; st.classList.add("ok"); }
+        const pre = lastTool.querySelector("pre");
+        if (pre) pre.textContent += "\n\n── RESULT ──\n" + m.text;
+        if (isHit) { lastTool.classList.add("hit"); if (pre) pre.hidden = false; hitEl = lastTool; }
+        lastTool = null;
+      }
+      continue;
+    }
+
+    if (node) {
+      if (isHit) { node.classList.add("hit"); hitEl = node; }
+      frag.appendChild(node);
+    }
+  }
+  return { frag, hitEl };
+}
+
+function buildSpecialCard(call, m, messages, idx, conv, isHit) {
+  const a = call.args || {}, cut = !call.args ? "…(以下省略)" : "";
+  let mode, text, choices = null, answer = "", consumedNext = false;
+  if (call.name === "ask_followup_question") {
+    mode = "Question"; text = String(a.question || partial(call.raw, "question") || call.raw);
+    choices = call.args ? suggestions(a.follow_up) : partialAll(call.raw, "text");
+  } else if (call.name === "AskUserQuestion") {
+    mode = "Question";
+    if (Array.isArray(a.questions)) {
+      text = a.questions.map((q) => (q.header ? `【${q.header}】` : "") + q.question).join("\n");
+      choices = a.questions.flatMap((q) => (q.options || []).map((o) => o.label + (o.description ? " — " + o.description : "")));
+    } else { text = partial(call.raw, "question") || call.raw; choices = partialAll(call.raw, "label"); }
+  } else if (call.name === "attempt_completion") {
+    mode = "Report"; text = String(a.result || (partial(call.raw, "result") + cut) || call.raw);
+  } else return null;
+
+  if (mode === "Question") {
+    viewCounts.asks++;
+    const nx = messages[idx + 1];
+    if (nx && nx.kind === "tool_result") { answer = clean(nx.text); consumedNext = true; }
+  }
+  let picked = -1;
+  if (choices && answer) {
+    picked = choices.findIndex((ch) => answer === ch || answer.includes(ch.split(" — ")[0]));
+  }
+  const elapsed = m.ts && conv.started_ts ? m.ts - conv.started_ts : 0;
+  const stats = mode === "Report"
+    ? `ELAPSED ${hms(elapsed)}   TOOLS ${fmtN(viewCounts.tools)}   EDITS ${fmtN(viewCounts.edits)}   QUESTIONS ${fmtN(viewCounts.asks)}`
+    : "";
+
+  const card = el("div", "card");
+  const chd = el("div", "chd");
+  const hd = el("span", "hd", `*${mode} · ${m.time}`);
+  if (isHit) hd.appendChild(el("span", "hit-tag", "SEARCH HIT"));
+  chd.append(hd, makeCopyBtn(text));
+  card.append(chd, el("div", "bd", text));
+  if (choices && choices.length) {
+    const ul = el("ul");
+    choices.forEach((ch, i) => {
+      const li = el("li", i === picked ? "picked" : "", ch + (i === picked ? "  ◀ 当時の回答" : ""));
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+  }
+  if (answer && picked < 0) card.appendChild(el("div", "ans", "当時の回答: " + answer));
+  if (stats) card.appendChild(el("div", "ans", stats));
+  return { card, mode, consumedNext };
+}
+
+function updateJumpButtons() {
+  const qn = viewer.qNodes.length, rn = viewer.rNodes.length;
+  $("jumpQ").textContent = `★ Question へ (${qn})`;
+  $("jumpQ").disabled = qn === 0;
+  $("jumpR").textContent = `★ Report へ (${rn})`;
+  $("jumpR").disabled = rn === 0;
+}
+
+function updateMsgStat() {
+  const c = viewer.conv;
+  if (!c) { $("msgStat").textContent = "STANDBY"; return; }
+  const shown = viewer.end - viewer.start;
+  $("msgStat").textContent = shown >= c.message_count
+    ? `全 ${fmtN(c.message_count)} 件を一括表示`
+    : `${fmtN(viewer.start + 1)}–${fmtN(viewer.end)} / ${fmtN(c.message_count)} 件`;
+}
+
+function jumpToNode(list, key) {
+  if (!list.length) return;
+  viewer[key] = (viewer[key] + 1) % list.length;
+  const target = list[viewer[key]];
+  SFX.jump();
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  target.classList.remove("flash-jump");
+  void target.offsetWidth;
+  target.classList.add("flash-jump");
+}
+
+function renderPaginationBars() {
+  const log = $("log"), c = viewer.conv;
+  log.querySelectorAll(".loadbar").forEach((x) => x.remove());
+  if (viewer.start > 0) {
+    const top = el("div", "loadbar");
+    const prevCount = Math.min(PAGE_SIZE, viewer.start);
+    const b1 = el("button", "", `▲ 前の ${fmtN(prevCount)} 件を読み込む`); b1.type = "button";
+    b1.addEventListener("click", () => loadMoreSlice("prev"));
+    const b2 = el("button", "", "先頭から開く"); b2.type = "button";
+    b2.addEventListener("click", () => openConversation(c.id, -1));
+    top.append(b1, b2);
+    log.prepend(top);
+  }
+  if (viewer.end < c.message_count) {
+    const bot = el("div", "loadbar");
+    const rem = c.message_count - viewer.end;
+    const b = el("button", "", `▼ 続きを読み込む（残り ${fmtN(rem)} 件）`); b.type = "button";
+    b.addEventListener("click", () => loadMoreSlice("next"));
+    bot.appendChild(b);
+    log.appendChild(bot);
+  }
+}
+
+async function loadMoreSlice(dir) {
+  const c = viewer.conv, token = viewer.token;
+  if (!c) return;
+  SFX.select();
+  const offset = dir === "prev" ? Math.max(0, viewer.start - PAGE_SIZE) : viewer.end;
+  const limit = dir === "prev" ? viewer.start - offset : PAGE_SIZE;
+  if (limit <= 0) return;
+  try {
+    const res = await api(`/api/conversation/${encodeURIComponent(c.id)}?offset=${offset}&limit=${limit}`);
+    if (token !== viewer.token) return;
+    const log = $("log");
+    const { frag } = buildNodes(res.messages, viewer.p, c, -1);
+    if (dir === "prev") {
+      const prevH = log.scrollHeight;
+      viewer.start = offset;
+      log.querySelectorAll(".loadbar").forEach((x) => x.remove());
+      log.prepend(frag);
+      renderPaginationBars();
+      log.scrollTop += log.scrollHeight - prevH;
+    } else {
+      viewer.end = offset + res.messages.length;
+      log.querySelectorAll(".loadbar").forEach((x) => x.remove());
+      log.appendChild(frag);
+      if (viewer.end >= c.message_count) log.appendChild(el("div", "sys", "— END OF RECORD —"));
+      renderPaginationBars();
+    }
+    applyFilters();
+    updateJumpButtons();
+    updateMsgStat();
+  } catch (e) { $("log").appendChild(el("div", "err", "追加読み込み失敗: " + e.message)); }
+}
+
+async function openConversation(id, hitSeq = -1) {
+  const token = ++viewer.token;
+  SFX.select();
+  document.querySelectorAll(".row.cur").forEach((x) => {
+    x.classList.remove("cur");
+    const n = x.querySelector(".n"); if (n && n.dataset.num) n.textContent = n.dataset.num;
+  });
+  const activeRow = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
+  if (activeRow) {
+    activeRow.classList.add("cur");
+    const n = activeRow.querySelector(".n"); if (n) n.textContent = "▶";
+  }
+  $("mainGrid").classList.add("reading");
+
+  const start = hitSeq >= 0 ? Math.max(0, hitSeq - 30) : 0;
+  const log = $("log");
+  stopStandbyEffects();
+  log.classList.remove("is-standby");
+  log.innerHTML = `<div class="sys">LOADING RECORD…</div>`;
+
+  let c;
+  try { c = await api(`/api/conversation/${encodeURIComponent(id)}?offset=${start}&limit=${PAGE_SIZE}`); }
+  catch (e) { log.innerHTML = ""; log.appendChild(el("div", "err", "会話を読み込めませんでした: " + e.message)); return; }
+  if (token !== viewer.token) return;
+
+  const p = prof(c.source);
+  setTeamCI(p, `${fmtN(c.message_count)} MSG`);
+  $("pTitle").textContent = c.title || "(無題)";
+  const meta = $("pMeta"); meta.innerHTML = "";
+  meta.append(el("span", "", `${c.started} → ${c.updated}`), el("span", "", `${fmtN(c.message_count)} messages`));
+  if (c.workspace) meta.append(el("span", "", c.workspace));
+
+  Object.assign(viewer, { conv: c, p, start, end: start + c.messages.length, hitSeq, qNodes: [], rNodes: [], qIdx: -1, rIdx: -1 });
+  Object.assign(viewCounts, { think: 0, tools: 0, edits: 0, asks: 0 });
+
+  log.innerHTML = "";
+  if (start === 0) log.appendChild(el("div", "sys", `— RECORD START · ${c.started} —`));
+  const { frag, hitEl } = buildNodes(c.messages, p, c, hitSeq);
+  log.appendChild(frag);
+  if (viewer.end >= c.message_count) log.appendChild(el("div", "sys", "— END OF RECORD —"));
+  renderPaginationBars();
+
+  applyFilters();
+  updateJumpButtons();
+  updateMsgStat();
+
+  if (hitEl) {
+    requestAnimationFrame(() => hitEl.scrollIntoView({ behavior: "auto", block: "center" }));
+  } else {
+    log.scrollTop = 0;
+  }
+}
+
+// ---------- 履歴取込 (SYNC) ----------
+// POST /api/sync (X-Hub-Action: sync) で history_store.sync() を走らせる。取り込み元は読むだけで、書き込み先は history.db のみ。
+let syncBusy = false;
+function hideSyncBar() {
+  const bar = $("syncBar");
+  bar.hidden = true;
+  bar.className = "sync-bar";
+  bar.replaceChildren();
+}
+function renderSyncBar({ mode = "run", title = "", lines = [], busy = false }) {
+  const bar = $("syncBar");
+  bar.hidden = false;
+  bar.className = "sync-bar" + (mode === "ok" ? " ok" : mode === "fail" ? " fail" : "");
+  const hd = el("div", "sync-hd");
+  const ttl = el("div", "sync-title", title);
+  if (busy) ttl.appendChild(el("span", "sync-pulse"));
+  hd.appendChild(ttl);
+  if (!busy) {
+    const closeBtn = el("button", "sync-close", "× CLOSE");
+    closeBtn.type = "button";
+    closeBtn.addEventListener("click", () => { SFX.back(); hideSyncBar(); });
+    hd.appendChild(closeBtn);
+  }
+  bar.replaceChildren(hd);
+  if (lines.length) {
+    const body = el("div", "sync-lines");
+    for (const line of lines) body.appendChild(el("div", "sync-line", String(line)));
+    bar.appendChild(body);
+  }
+}
+async function refreshAll() {
+  try {
+    state.overview = await api("/api/overview");
+  } catch (e) { return; }
+  if (!viewer.conv) {
+    const p = state.source ? prof(state.source) : PROFILES.hub;
+    const cnt = state.source
+      ? (state.overview.sources.find((x) => x.source === state.source)?.conversations || 0)
+      : state.overview.conversations;
+    setTeamCI(p, fmtN(cnt) + " REC");
+    renderStandbyConsole();
+  }
+  renderChips();
+  updateTicker();
+  loadList(true);
+}
+async function runSync() {
+  if (syncBusy) return;
+  syncBusy = true;
+  const btn = $("syncBtn");
+  btn.disabled = true;
+  btn.textContent = "SYNCING…";
+  renderSyncBar({
+    mode: "run",
+    title: "*Sync : HISTORY IMPORT (0s)",
+    lines: ["各AIアプリの履歴を確認しています…（取り込み元ファイルは読み取り専用）"],
+    busy: true
+  });
+  SFX.select();
+  const t0 = Date.now();
+  const timer = setInterval(() => {
+    if (!syncBusy) return;
+    const s = Math.round((Date.now() - t0) / 1000);
+    const tEl = $("syncBar").querySelector(".sync-title");
+    if (tEl && tEl.firstChild) tEl.firstChild.textContent = `*Sync : HISTORY IMPORT (${s}s)`;
+  }, 1000);
+  let res = null, err = null;
+  try {
+    res = await apiPost("/api/sync", { "X-Hub-Action": "sync" });
+  } catch (e) {
+    err = e.message;
+  }
+  clearInterval(timer);
+  syncBusy = false;
+  btn.disabled = false;
+  btn.textContent = "⟳ SYNC";
+  if (err) {
+    renderSyncBar({ mode: "fail", title: "*Sync : FAILED", lines: [err], busy: false });
+    SFX.back();
+    return;
+  }
+  const lines = Array.isArray(res.lines) && res.lines.length
+    ? res.lines.filter((x) => String(x).trim())
+    : String(res.log || "").split("\n").filter((x) => x.trim());
+  renderSyncBar({
+    mode: "ok",
+    title: `*Sync : COMPLETE (${res.seconds ?? 0}s)`,
+    lines: lines.length ? lines : ["新規・更新された会話はありませんでした。"],
+    busy: false
+  });
+  SFX.jump();
+  await refreshAll();
+}
+$("syncBtn").addEventListener("click", runSync);
+// サーバーが --no-sync のときはボタンを無効化表示
+api("/api/sync/status").then((st) => {
+  if (st.enabled) return;
+  const btn = $("syncBtn");
+  btn.disabled = true;
+  btn.textContent = "SYNC : OFF";
+  btn.title = "このサーバーは --no-sync で起動しています";
+}).catch(() => {});
+
+// ---------- UI イベント ----------
+$("optTheme").addEventListener("change", (e) => { applyTheme(e.target.value); SFX.select(); });
+$("sndBtn").addEventListener("click", () => { prefs.sound = !prefs.sound; applySoundBtn(); savePrefs(); if (prefs.sound) SFX.select(); });
+$("btnThink").addEventListener("click", () => { prefs.think = !prefs.think; savePrefs(); applyFilters(); SFX.cursor(true); });
+$("btnTools").addEventListener("click", () => { prefs.tools = !prefs.tools; savePrefs(); applyFilters(); SFX.cursor(true); });
+$("btnCards").addEventListener("click", () => { prefs.cardsOnly = !prefs.cardsOnly; savePrefs(); applyFilters(); SFX.select(); });
+$("jumpQ").addEventListener("click", () => jumpToNode(viewer.qNodes, "qIdx"));
+$("jumpR").addEventListener("click", () => jumpToNode(viewer.rNodes, "rIdx"));
+$("btnTop").addEventListener("click", () => { $("log").scrollTo({ top: 0, behavior: "smooth" }); SFX.cursor(true); });
+$("btnBot").addEventListener("click", () => { const l = $("log"); l.scrollTo({ top: l.scrollHeight, behavior: "smooth" }); SFX.cursor(true); });
+$("backBtn").addEventListener("click", () => { $("mainGrid").classList.remove("reading"); SFX.back(); });
+
+// ---------- キーボード操作 (R4 メニューの手触り) ----------
+window.addEventListener("keydown", (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
+  if (HUB_EMBEDDED && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key === "1") {
+    try {
+      if (window.parent && typeof window.parent.switchMainView === "function") {
+        e.preventDefault();
+        window.parent.switchMainView("chat");
+        return;
+      }
+    } catch (_) {}
+  }
+  if ($("gate") || document.querySelector(".boot")) return;
+  const inSearch = document.activeElement === $("q");
+  if (e.key === "/" && !inSearch) {
+    e.preventDefault();
+    $("q").focus(); $("q").select();
+    SFX.cursor(true);
+    return;
+  }
+  if (e.key === "Escape") {
+    if (inSearch) {
+      if ($("q").value) { $("q").value = ""; if (state.q) { state.q = ""; loadList(true); } }
+      else $("q").blur();
+      SFX.back();
+    } else if (!$("syncBar").hidden && !syncBusy) {
+      hideSyncBar();
+      SFX.back();
+    }
+    return;
+  }
+  if (inSearch) return;
+
+  const rows = [...document.querySelectorAll("#list .row")];
+  if (!rows.length) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const curIdx = state.kbIdx >= 0 ? state.kbIdx : rows.findIndex((r) => r.classList.contains("cur"));
+    const next = e.key === "ArrowDown"
+      ? (curIdx < 0 ? 0 : Math.min(rows.length - 1, curIdx + 1))
+      : (curIdx <= 0 ? 0 : curIdx - 1);
+    rows.forEach((r) => r.classList.remove("kb"));
+    state.kbIdx = next;
+    rows[next].classList.add("kb");
+    rows[next].scrollIntoView({ block: "nearest" });
+    SFX.cursor(true);
+  } else if (e.key === "Enter" && state.kbIdx >= 0 && rows[state.kbIdx]) {
+    e.preventDefault();
+    const r = rows[state.kbIdx];
+    openConversation(r.dataset.id, r.dataset.hitSeq != null ? Number(r.dataset.hitSeq) : -1);
+  }
+});
+
+// ---------- 初期化＆起動 ----------
+applyTheme(prefs.theme);
+applySoundBtn();
+applyFilters();
+setTeamCI(PROFILES.hub, "STANDBY");
+
+const overviewP = api("/api/overview").catch((e) => ({ error: e.message, sources: [], conversations: 0, messages: 0 }));
+async function start() {
+  const g = $("gate");
+  if (!g || g.dataset.go) return;
+  g.dataset.go = "1";
+  g.remove();
+  const ov = await overviewP;
+  state.overview = ov;
+  setTeamCI(PROFILES.hub, `${fmtN(ov.conversations)} REC`);
+  renderChips();
+  updateTicker();
+  loadList(true);
+  renderStandbyConsole();
+  await dataSwallowBoot({
+    lines: [
+      "DATA SWALLOW // HUB ARCHIVE OS",
+      `CONVERSATIONS ${fmtN(ov.conversations)}`,
+      `MESSAGES ${fmtN(ov.messages)}`,
+      "SOURCES " + (ov.sources.map((s) => prof(s.source).short).join(" / ") || "NONE"),
+      "READ-ONLY MODE -> R4 CONSOLE"
+    ],
+    status: [
+      "アーカイブ回線を確立しています…",
+      `会話 ${fmtN(ov.conversations)} 件を確認`,
+      ov.error ? "読み込み失敗: " + ov.error : "R4 閲覧コンソールを起動します"
+    ],
+    num: ov.conversations,
+    label: "ARCHIVE<br>RECORDS"
+  });
+}
+if (HUB_EMBEDDED) {
+  const g = $("gate");
+  if (g) g.remove();
+  overviewP.then((ov) => {
+    state.overview = ov;
+    setTeamCI(PROFILES.hub, `${fmtN(ov.conversations)} REC`);
+    renderChips();
+    updateTicker();
+    loadList(true);
+    renderStandbyConsole();
+  });
+} else {
+  $("gate").addEventListener("click", start);
+  window.addEventListener("keydown", (e) => { if ($("gate") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); start(); } });
+  $("gate").focus();
+}
+</script>
+</body>
+</html>
